@@ -1,0 +1,49 @@
+using UnityEngine;
+using System.Collections.Generic;
+using System.Collections;
+
+public class EnemyManager : MonoBehaviour
+{
+    private MouseController cursor;
+    public List<Enemy> activeEnemies = new List<Enemy>();
+    bool activeEnemyTurn = false;
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+        cursor = GameObject.Find("Cursor").GetComponent<MouseController>();
+        foreach(var enemy in GameObject.FindGameObjectsWithTag("Enemy"))
+        {
+            activeEnemies.Add(enemy.GetComponent<Enemy>());
+        }
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        if(!cursor.activeTurn && !activeEnemyTurn)
+        {
+            activeEnemyTurn = true;
+            StartCoroutine(ActivateEnemyTurn());
+        }
+    }
+
+    IEnumerator ActivateEnemyTurn()
+    {
+        var i = 0;
+        while(i < activeEnemies.Count)
+        {
+            if (!activeEnemies[i].activeTurn)
+            {
+                activeEnemies[i].Turn();
+            }
+            if (!activeEnemies[i].moving)
+            {
+                i++;
+            }
+            yield return null;
+        }
+        activeEnemyTurn = false;
+        cursor.PlayerTurn();
+    }
+}

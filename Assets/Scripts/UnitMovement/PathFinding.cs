@@ -62,6 +62,7 @@ public class PathFinding
 
         list.Reverse();
 
+        Debug.Log("returning list with " + list.Count + " elements");
         return list;
     }
 

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using static Arrows;
 using UnityEngine.Tilemaps;
 using Unity.VisualScripting;
+using System.Collections;
 
 public class MouseController : MonoBehaviour
 {
@@ -24,6 +25,7 @@ public class MouseController : MonoBehaviour
     public List<OverlayTile> inRange = new List<OverlayTile>();
     [SerializeField]
     private bool moving = false;
+    public bool activeTurn = false;
 
     void Start()
     {
@@ -31,6 +33,33 @@ public class MouseController : MonoBehaviour
         rangeFinder = new RangeFinder();
         translator = new Arrows();
         activeUnits.AddRange(GameObject.FindGameObjectsWithTag("Unit"));
+        activeTurn = true;
+    }
+
+    private IEnumerator CheckTurn()
+    {
+        int usedUnits = 0;
+        foreach(var u in activeUnits)
+        {
+            if (u.GetComponent<UnitMovement>().acted)
+            {
+                usedUnits++;
+            }
+            yield return null;
+        }
+        if(usedUnits >= activeUnits.Count)
+        {
+            activeTurn = false;
+        }
+    }
+
+    public void PlayerTurn()
+    {
+        foreach(var u in activeUnits)
+        {
+            u.GetComponent<UnitMovement>().acted = false;
+        }
+        activeTurn = true;
     }
 
     // Update is called once per frame
@@ -66,7 +95,7 @@ public class MouseController : MonoBehaviour
                 }
             }
 
-            if(Mouse.current.leftButton.wasPressedThisFrame)
+            if(Mouse.current.leftButton.wasPressedThisFrame && activeTurn)
             {
                 //moving
                 if (unit == null && focusTile.Value.collider.gameObject.tag == "Unit")
@@ -125,7 +154,6 @@ public class MouseController : MonoBehaviour
         {
             MoveUnit();
         }
-
     }
 
     //moving function
@@ -147,8 +175,9 @@ public class MouseController : MonoBehaviour
         {
             moving = false;
             unit.transform.position = new Vector3(unit.transform.position.x, unit.transform.position.y, 2);
+            unit.acted = true;
             unit = null;
-
+            StartCoroutine(CheckTurn());
         }
     }
 
