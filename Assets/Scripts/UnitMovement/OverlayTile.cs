@@ -20,14 +20,22 @@ public class OverlayTile : MonoBehaviour
     private SpriteRenderer tile;
 
     public List<Sprite> arrows;
+    public bool InAttackRange = false;
 
     public void Show()
     {
         tile.color = new Color(1, 1, 1, 1);
     }
 
+    public void ShowAttack()
+    {
+        tile.color = new Color(1, 0, 0, 1);
+        InAttackRange = true;
+    }
+
     public void Hide()
     {
+        InAttackRange = false;
         tile.color = new Color(1, 1, 1, 0);
         DisplayArrow(ArrowDirection.None);
     }

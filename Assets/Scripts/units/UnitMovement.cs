@@ -1,10 +1,13 @@
 using UnityEngine;
+using System.Collections.Generic;
+using System.Collections;
 
 public class UnitMovement : MonoBehaviour
 {
     [Header("Dependencies")]
     public OverlayTile activeTile;
     public Unit form;
+    [Header("Stats")]
     [HideInInspector]
     public int maxHp;
     private int hp;
@@ -14,7 +17,16 @@ public class UnitMovement : MonoBehaviour
 
     [HideInInspector]
     public int def;
+    [HideInInspector]
+    public int movRange;
+    [HideInInspector]
+    public int atkRange;
     public int lvl = 1;
+    public int xp = 0;
+    public int mult = 1;
+    public bool acted = false;
+    [Header("Form List")]
+    public List<Unit> formlist = new List<Unit>();
 
     void Start()
     {
@@ -22,5 +34,40 @@ public class UnitMovement : MonoBehaviour
         hp = maxHp;
         atk = form.atk;
         def = form.def;
+        movRange = form.movementRange;
+        atkRange = form.actRange;
+    }
+
+    public void Attack(Enemy e)
+    {
+        e.TakeDmg(atk);
+    }
+
+    public void TakeDmg(int eatk, int emult = 1)
+    {
+        int dmg = Mathf.RoundToInt(((eatk * emult) / def*0.7f*mult));
+        hp -= Mathf.Abs(dmg);
+    }
+
+    public void Evolve()
+    { 
+        foreach(var evo in formlist)
+        {
+            if(lvl >= (evo.lvlToEvolve))
+            {
+                form = evo;
+            }
+        }
+    }
+
+    public IEnumerator GainExp(int exp)
+    {
+        xp += exp;
+        while(xp >= (lvl * 10))
+        {
+            xp = Mathf.Abs(xp-(lvl*10));
+            lvl++;
+            yield return null;
+        }
     }
 }

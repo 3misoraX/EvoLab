@@ -15,4 +15,6 @@ MonoBehaviour:
   hp: 20
   atk: 3
   def: 2
+  movementRange: 3
+  actRange: 1
   lvlToEvolve: 1

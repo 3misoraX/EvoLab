@@ -36,18 +36,22 @@ public class MouseController : MonoBehaviour
     // Update is called once per frame
     void LateUpdate()
     {
+        //cursor control
         var focusTile = GetFocusTile();
 
+        //get whatever is on the tile
         if (focusTile.HasValue)
         {
             GameObject overlay = focusTile.Value.collider.gameObject;
             transform.position = overlay.transform.position;
             gameObject.GetComponent<SpriteRenderer>().sortingOrder = overlay.GetComponent<SpriteRenderer>().sortingOrder;
 
+            //creating a path for the unit to the cursor position
             if (inRange.Contains(overlay.GetComponent<OverlayTile>()) && !moving && unit != null)
             {
                 path = pathFinder.Path(unit.activeTile, overlay.GetComponent<OverlayTile>());
 
+                //arrow displaying
                 foreach(var tile in inRange)
                 {
                     tile.DisplayArrow(ArrowDirection.None);
@@ -64,9 +68,12 @@ public class MouseController : MonoBehaviour
 
             if(Mouse.current.leftButton.wasPressedThisFrame)
             {
+                //moving
                 if (unit == null && focusTile.Value.collider.gameObject.tag == "Unit")
                 {
-                    unit = focusTile.Value.collider.gameObject.TryGetComponent<UnitMovement>(out UnitMovement u)? u : null;
+                    //getting a unit
+                    unit = focusTile.Value.collider.gameObject.TryGetComponent<UnitMovement>(out UnitMovement u) && !u.acted? u : null;
+                    //selecting a unit
                     if(unit != null)
                     {
                         unit.transform.position = new Vector3(unit.transform.position.x, unit.transform.position.y, 0);
@@ -76,6 +83,32 @@ public class MouseController : MonoBehaviour
                         GetTilesInRange();
                     }
                 }
+                //making a unit attack
+                else if(unit != null && focusTile.Value.collider.gameObject.tag == "Enemy")
+                {
+                    //getting the enemy
+                    var enemy = focusTile.Value.collider.gameObject.GetComponent<Enemy>();
+                    enemy.transform.position = new Vector3(enemy.transform.position.x, enemy.transform.position.y, 0);
+                    focusTile = GetFocusTile();
+                    overlay = focusTile.Value.collider.gameObject;
+                    if (overlay.GetComponent<OverlayTile>().InAttackRange && overlay.GetComponent<OverlayTile>().blocked == false)
+                    {
+                        foreach (var tile in inRange)
+                        {
+                            tile.Hide();
+                            tile.blocked = true;
+                        }
+                        unit.Attack(enemy);
+                        unit.transform.position = new Vector3(unit.transform.position.x, unit.transform.position.y, 2);
+                        enemy.transform.position = new Vector3(enemy.transform.position.x, enemy.transform.position.y, 2);
+                        unit = null;
+                    }
+                    else
+                    {
+                        enemy.transform.position = new Vector3(enemy.transform.position.x, enemy.transform.position.y, 2);
+                    }
+                }
+                //making the unit move
                 else if(unit != null && overlay.GetComponent<OverlayTile>().blocked == false)
                 {
                     foreach (var tile in inRange)
@@ -87,7 +120,7 @@ public class MouseController : MonoBehaviour
                 }
             }
         }
-
+        //Actually moving
         if(path.Count > 0 && moving)
         {
             MoveUnit();
@@ -95,6 +128,7 @@ public class MouseController : MonoBehaviour
 
     }
 
+    //moving function
     public void MoveUnit()
     {
         var step = speed * Time.deltaTime;
@@ -118,6 +152,7 @@ public class MouseController : MonoBehaviour
         }
     }
 
+    //cursor control function
     public RaycastHit2D? GetFocusTile()
     {
         Vector3 mousePos = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
@@ -132,6 +167,7 @@ public class MouseController : MonoBehaviour
         return null;
     }
 
+    //center unit in the tile
     public void PositionUnit(OverlayTile tile)
     {
         unit.transform.position = tile.transform.position;
@@ -139,14 +175,20 @@ public class MouseController : MonoBehaviour
         unit.activeTile = tile;
     }
 
+    //get the range of action of a unit
     private void GetTilesInRange()
     {
-        inRange = rangeFinder.GetTilesInRange(unit.activeTile, range);
+        inRange = rangeFinder.GetTilesInRange(unit.activeTile, unit.movRange);
 
         foreach(var tile in inRange)
         {
             tile.Show();
             tile.blocked = false;
+        }
+
+        foreach(var tile in rangeFinder.GetTilesInRange(unit.activeTile, unit.atkRange))
+        {
+            tile.ShowAttack();
         }
     }
 }
