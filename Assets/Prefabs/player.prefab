@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 3470361592874213579}
   - component: {fileID: 4391113739093680423}
   - component: {fileID: 2014426071720141805}
+  - component: {fileID: 7606169939109872536}
   m_Layer: 0
   m_Name: player
   m_TagString: Unit
@@ -152,8 +153,37 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitMovement
   activeTile: {fileID: 0}
+  form: {fileID: 11400000, guid: 2648c26dd988b684c84a14ae1b6ca63d, type: 2}
   maxHp: 0
   atk: 0
   def: 0
+  movRange: 0
+  atkRange: 0
   lvl: 1
-  form: {fileID: 11400000, guid: 2648c26dd988b684c84a14ae1b6ca63d, type: 2}
+  xp: 0
+  mult: 1
+  acted: 0
+  attacked: 0
+  formlist: []
+--- !u!95 &7606169939109872536
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5675737706669586469}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 6acb3a32bb075ca4b959b9c3286df856, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0

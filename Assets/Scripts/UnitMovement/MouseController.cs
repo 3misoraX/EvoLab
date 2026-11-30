@@ -39,7 +39,7 @@ public class MouseController : MonoBehaviour
         int usedUnits = 0;
         foreach(var u in activeUnits)
         {
-            if (u.GetComponent<UnitMovement>().acted)
+            if (u.GetComponent<UnitMovement>().acted && u.GetComponent<UnitMovement>().attacked)
             {
                 usedUnits++;
             }
@@ -51,11 +51,22 @@ public class MouseController : MonoBehaviour
         }
     }
 
+    public void EndTurn()
+    {
+        foreach(var u in activeUnits)
+        {
+            u.GetComponent<UnitMovement>().acted = true;
+            u.GetComponent<UnitMovement>().attacked = true;
+        }
+        StartCoroutine(CheckTurn());
+    }
+
     public void PlayerTurn()
     {
         foreach(var u in activeUnits)
         {
             u.GetComponent<UnitMovement>().acted = false;
+            u.GetComponent<UnitMovement>().attacked = false;
         }
         activeTurn = true;
     }
@@ -99,9 +110,9 @@ public class MouseController : MonoBehaviour
                 if (unit == null && focusTile.Value.collider.gameObject.tag == "Unit")
                 {
                     //getting a unit
-                    unit = focusTile.Value.collider.gameObject.TryGetComponent<UnitMovement>(out UnitMovement u) && !u.acted? u : null;
+                    unit = focusTile.Value.collider.gameObject.TryGetComponent<UnitMovement>(out UnitMovement u)? u : null;
                     //selecting a unit
-                    if(unit != null)
+                    if(unit != null && (unit.acted && unit.attacked) == false)
                     {
                         unit.transform.position = new Vector3(unit.transform.position.x, unit.transform.position.y, 0);
                         focusTile = GetFocusTile();
@@ -111,7 +122,7 @@ public class MouseController : MonoBehaviour
                     }
                 }
                 //making a unit attack
-                else if(unit != null && focusTile.Value.collider.gameObject.tag == "Enemy")
+                else if(unit != null && focusTile.Value.collider.gameObject.tag == "Enemy" && !unit.attacked)
                 {
                     //getting the enemy
                     var enemy = focusTile.Value.collider.gameObject.GetComponent<Enemy>();
@@ -126,6 +137,8 @@ public class MouseController : MonoBehaviour
                             tile.blocked = true;
                         }
                         unit.Attack(enemy);
+                        enemy.anim.SetTrigger("Hit");
+                        unit.attacked = true;
                         unit.transform.position = new Vector3(unit.transform.position.x, unit.transform.position.y, 2);
                         enemy.transform.position = new Vector3(enemy.transform.position.x, enemy.transform.position.y, 2);
                         unit = null;
@@ -134,9 +147,10 @@ public class MouseController : MonoBehaviour
                     {
                         enemy.transform.position = new Vector3(enemy.transform.position.x, enemy.transform.position.y, 2);
                     }
+                    StartCoroutine(CheckTurn());
                 }
                 //making the unit move
-                else if(unit != null && overlay.GetComponent<OverlayTile>().blocked == false)
+                else if(unit != null && overlay.GetComponent<OverlayTile>().blocked == false && !unit.acted)
                 {
                     foreach (var tile in inRange)
                     {
@@ -144,6 +158,18 @@ public class MouseController : MonoBehaviour
                         tile.blocked = true;
                     }
                     moving = true;
+                    unit.anim.SetBool("Move", true);
+                }
+            }
+
+            if (Mouse.current.rightButton.wasPressedThisFrame)
+            {
+                unit = null;
+
+                foreach (var tile in inRange)
+                {
+                    tile.Hide();
+                    tile.blocked = true;
                 }
             }
         }
@@ -174,6 +200,7 @@ public class MouseController : MonoBehaviour
             moving = false;
             unit.transform.position = new Vector3(unit.transform.position.x, unit.transform.position.y, 2);
             unit.acted = true;
+            unit.anim.SetBool("Move", false);
             unit = null;
             StartCoroutine(CheckTurn());
         }
@@ -205,17 +232,28 @@ public class MouseController : MonoBehaviour
     //get the range of action of a unit
     private void GetTilesInRange()
     {
-        inRange = rangeFinder.GetTilesInRange(unit.activeTile, unit.movRange);
-
-        foreach(var tile in inRange)
+        if (!unit.acted)
         {
-            tile.Show();
-            tile.blocked = false;
+            inRange = rangeFinder.GetTilesInRange(unit.activeTile, unit.movRange);
+            foreach(var tile in inRange)
+            {
+                tile.Show();
+                tile.blocked = false;
+            }
+        }
+        else if(unit.acted && !unit.attacked)
+        {
+            inRange = rangeFinder.GetTilesInRange(unit.activeTile, unit.atkRange);
         }
 
-        foreach(var tile in rangeFinder.GetTilesInRange(unit.activeTile, unit.atkRange))
+        if (!unit.attacked)
         {
-            tile.ShowAttack();
+            foreach(var tile in rangeFinder.GetTilesInRange(unit.activeTile, unit.atkRange))
+            {
+                tile.ShowAttack();
+                tile.blocked = false;
+            }
         }
+
     }
 }

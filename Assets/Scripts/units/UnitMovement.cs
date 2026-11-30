@@ -6,6 +6,8 @@ public class UnitMovement : MonoBehaviour
 {
     [Header("Dependencies")]
     public OverlayTile activeTile;
+    [HideInInspector]
+    public Animator anim;
     public Unit form;
     [Header("Stats")]
     [HideInInspector]
@@ -24,7 +26,9 @@ public class UnitMovement : MonoBehaviour
     public int lvl = 1;
     public int xp = 0;
     public int mult = 1;
+    [Header("Checks")]
     public bool acted = false;
+    public bool attacked = false;
     [Header("Form List")]
     public List<Unit> formlist = new List<Unit>();
 
@@ -36,6 +40,7 @@ public class UnitMovement : MonoBehaviour
         def = form.def;
         movRange = form.movementRange;
         atkRange = form.actRange;
+        anim = GetComponent<Animator>();
     }
 
     public void Attack(Enemy e)

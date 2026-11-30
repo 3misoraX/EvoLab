@@ -21,6 +21,7 @@ public class Enemy : MonoBehaviour
     private RangeFinder rangeFinder;
     public bool moving = false;
     public bool activeTurn = false;
+    public Animator anim;
 
     private void Start()
     {
@@ -29,6 +30,7 @@ public class Enemy : MonoBehaviour
         rangeFinder = new RangeFinder();
         Position();
         transform.position = new Vector3(transform.position.x, transform.position.y, 2);
+        anim = GetComponent<Animator>();
     }
 
     void LateUpdate()
@@ -42,7 +44,11 @@ public class Enemy : MonoBehaviour
             {
                 Map.Instance.ChangeLockedState(true);
                 transform.position = new Vector3(transform.position.x, transform.position.y, 2);
-                //Should attack if there is a unit nearby
+                var unit = GetObjective();
+                if(unit != null)
+                {
+                    Attack(unit);
+                }
             }
         }
         
@@ -71,6 +77,7 @@ public class Enemy : MonoBehaviour
         //Activating movement
         transform.position = new Vector3(transform.position.x, transform.position.y, 2);
         moving = true;
+        this.anim.SetBool("Move", true);
         //maybe help its allies?
     }
 
@@ -119,6 +126,7 @@ public class Enemy : MonoBehaviour
         if(path.Count <= 0)
         {
             moving = false;
+            this.anim.SetBool("Move", false);
             return;
         }
         var step = Time.deltaTime * 7;
@@ -137,6 +145,7 @@ public class Enemy : MonoBehaviour
     //attacking a unit
     private void Attack(UnitMovement u)
     {
+        u.anim.SetTrigger("Hit");
         u.TakeDmg(atk);
     }
 
@@ -151,5 +160,22 @@ public class Enemy : MonoBehaviour
             GetComponent<SpriteRenderer>().sortingOrder = tile.GetComponent<SpriteRenderer>().sortingOrder + 1;
             activeTile = tile;
         }
+    }
+
+    private UnitMovement? GetObjective()
+    {
+        var unitList = GameObject.FindGameObjectsWithTag("Unit");
+        inRange = rangeFinder.GetTilesInRange(activeTile, atkRange);
+        foreach(var unit in unitList)
+        {
+            foreach(var tile in inRange)
+            {
+                if(unit.GetComponent<UnitMovement>().activeTile == tile)
+                {
+                    return unit.GetComponent<UnitMovement>();
+                }
+            }
+        }
+        return null;
     }
 }
