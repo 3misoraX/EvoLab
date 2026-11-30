@@ -21,12 +21,10 @@ public class PathFinding
 
             if(current == end)
             {
-                Debug.Log("Lista creada");
                 return GetFinishedList(start, end);
             }
             //get neighboring tiles
             var neighbor = Map.Instance.GetNeighbors(current);
-            
             foreach(var n in neighbor)
             {
                 if(n.blocked||closedList.Contains(n))
@@ -62,7 +60,6 @@ public class PathFinding
 
         list.Reverse();
 
-        Debug.Log("returning list with " + list.Count + " elements");
         return list;
     }
 

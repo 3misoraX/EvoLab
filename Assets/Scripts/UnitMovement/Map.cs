@@ -101,4 +101,19 @@ public class Map : MonoBehaviour
 
         return neighborTiles;
     }
+
+    public void ChangeLockedState(bool locked)
+    {
+        foreach(var tile in map)
+        {
+            if (locked)
+            {
+                tile.Value.blocked = true;
+            }
+            else
+            {
+                tile.Value.blocked = false;
+            }
+        }
+    }
 }

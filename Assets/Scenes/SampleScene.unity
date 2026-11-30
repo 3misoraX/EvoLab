@@ -3181,8 +3181,7 @@ MonoBehaviour:
   atk: 3
   mult: 1
   exp: 3
-  path:
-  - {fileID: 0}
+  path: []
   moving: 0
   activeTurn: 0
 --- !u!61 &1937166900
@@ -3299,7 +3298,7 @@ Transform:
   m_GameObject: {fileID: 1937166898}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 2.5, y: 1.5, z: 2}
+  m_LocalPosition: {x: 3.494959, y: 3.489919, z: 2}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

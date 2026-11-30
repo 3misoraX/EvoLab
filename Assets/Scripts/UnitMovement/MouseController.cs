@@ -3,8 +3,6 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections.Generic;
 using static Arrows;
-using UnityEngine.Tilemaps;
-using Unity.VisualScripting;
 using System.Collections;
 
 public class MouseController : MonoBehaviour

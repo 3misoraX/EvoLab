@@ -37,12 +37,15 @@ public class Enemy : MonoBehaviour
         if (moving)
         {
             Move();
+            //After moving checks if it reached its position
             if (!moving)
             {
-                activeTurn = false;
-                transform.position = new Vector3(transform.position.x, transform.position.y, 0);
+                Map.Instance.ChangeLockedState(true);
+                transform.position = new Vector3(transform.position.x, transform.position.y, 2);
+                //Should attack if there is a unit nearby
             }
         }
+        
     }
 
     //get an ouchie :c
@@ -55,12 +58,17 @@ public class Enemy : MonoBehaviour
     //start enemy Turn
     public void Turn()
     {
+        //Activating turn
+        Map.Instance.ChangeLockedState(false);
         transform.position = new Vector3(transform.position.x, transform.position.y, 0);
         activeTurn = true;
+        //positioning
         Position();
+        //getting range and creating a path
         var focus = TileOnTop();
         inRange = rangeFinder.GetTilesInRange(activeTile, moveRange);
         PathToUnit();
+        //Activating movement
         transform.position = new Vector3(transform.position.x, transform.position.y, 2);
         moving = true;
         //maybe help its allies?
@@ -79,45 +87,51 @@ public class Enemy : MonoBehaviour
         return null;
     }
 
-    //bug: Returns a list with only 1 element, then 0
     private void PathToUnit(OverlayTile target = null)
     {
-        //This first part must be the problem, probably its not detecting the objective
         var unitList = GameObject.FindGameObjectsWithTag("Unit");
         float minDistance = 0.0f, distance;
         UnitMovement selectedUnit = null;
         foreach(var unit in unitList)
         {
             distance = Vector2.Distance(transform.position, unit.transform.position);
-            if(minDistance == 0 || minDistance < distance)
+            if(minDistance == 0 || minDistance > distance)
             {
                 minDistance = distance;
                 selectedUnit = unit.GetComponent<UnitMovement>();
             }
         }
-
         //creating a path
-        path = pathFinder.Path(activeTile, selectedUnit.activeTile);
-        Debug.Log(path.Count);
+        var p = pathFinder.Path(activeTile, selectedUnit.activeTile);
+        p.Remove(selectedUnit.activeTile);
+        for (int i = 0; i < p.Count; i++)
+        {
+            if (inRange.Contains(p[i]))
+            {
+                path.Add(p[i]);
+            }
+        }
     }
     
     //moving towards the next tile
     private void Move()
     { 
-        var step = Time.deltaTime * 7;
-        var Zindex = path[0].transform.position.z;
-        Debug.Log("Starting movement");
-            transform.position = Vector2.MoveTowards(transform.position, path[0].transform.position, step);
-            transform.position = new Vector3(transform.position.x, transform.position.y, Zindex);
-
-        if (Vector2.Distance(transform.position, path[0].transform.position) < 0.0001f)
-        {
-            Position();
-            path.RemoveAt(0);
-        }
         if(path.Count <= 0)
         {
             moving = false;
+            return;
+        }
+        var step = Time.deltaTime * 7;
+        var Zindex = path[0].transform.position.z;
+        transform.position = Vector2.MoveTowards(transform.position, path[0].transform.position, step);
+        transform.position = new Vector3(transform.position.x, transform.position.y, Zindex);
+
+        if (Vector2.Distance(transform.position, path[0].transform.position) < 0.0001f)
+        {
+            transform.position = new Vector3(transform.position.x, transform.position.y, 0);
+            Position();
+            transform.position = new Vector3(transform.position.x, transform.position.y, 2);
+            path.RemoveAt(0);
         }
     }
     //attacking a unit

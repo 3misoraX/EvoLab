@@ -21,7 +21,7 @@ public class EnemyManager : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if(!cursor.activeTurn && !activeEnemyTurn)
+        if (!cursor.activeTurn && !activeEnemyTurn)
         {
             activeEnemyTurn = true;
             StartCoroutine(ActivateEnemyTurn());
@@ -33,13 +33,14 @@ public class EnemyManager : MonoBehaviour
         var i = 0;
         while(i < activeEnemies.Count)
         {
-            if (!activeEnemies[i].activeTurn)
+            if (!activeEnemies[i].moving && activeEnemies[i].activeTurn)
+            {
+                activeEnemies[i].activeTurn = false;
+                i++;
+            }
+            else if (!activeEnemies[i].activeTurn)
             {
                 activeEnemies[i].Turn();
-            }
-            if (!activeEnemies[i].moving)
-            {
-                i++;
             }
             yield return null;
         }
