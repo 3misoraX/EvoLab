@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 using System.Collections;
+using TMPro;
 
 public class UnitMovement : MonoBehaviour
 {
@@ -29,11 +30,13 @@ public class UnitMovement : MonoBehaviour
     [Header("Checks")]
     public bool acted = false;
     public bool attacked = false;
+    private TMP_Text tmp;
     [Header("Form List")]
     public List<Unit> formlist = new List<Unit>();
 
     void Start()
     {
+        tmp = GetComponentInChildren<TMP_Text>();
         maxHp = form.hp;
         hp = maxHp;
         atk = form.atk;
@@ -41,6 +44,7 @@ public class UnitMovement : MonoBehaviour
         movRange = form.movementRange;
         atkRange = form.actRange;
         anim = GetComponent<Animator>();
+        tmp.text = (hp + "/" + maxHp);
     }
 
     public void Attack(Enemy e)
@@ -52,6 +56,11 @@ public class UnitMovement : MonoBehaviour
     {
         int dmg = Mathf.RoundToInt(((eatk * emult) / def*0.7f*mult));
         hp -= Mathf.Abs(dmg);
+        tmp.text = (hp + "/" + maxHp);
+        if(hp <= 0)
+        {
+            gameObject.SetActive(false);
+        }
     }
 
     public void Evolve()

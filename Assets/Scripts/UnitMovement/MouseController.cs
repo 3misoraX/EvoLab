@@ -55,6 +55,11 @@ public class MouseController : MonoBehaviour
     {
         foreach(var u in activeUnits)
         {
+            if (!u.activeInHierarchy)
+            {
+                activeUnits.Remove(u);
+                Destroy(u.gameObject);
+            }
             u.GetComponent<UnitMovement>().acted = true;
             u.GetComponent<UnitMovement>().attacked = true;
         }

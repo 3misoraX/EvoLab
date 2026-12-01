@@ -1,6 +1,8 @@
-using System.Linq;
-using UnityEngine;
 using System.Collections.Generic;
+using System.Linq;
+using TMPro;
+using UnityEngine;
+using static Unity.Burst.Intrinsics.X86.Avx;
 
 public class Enemy : MonoBehaviour
 {
@@ -22,10 +24,15 @@ public class Enemy : MonoBehaviour
     public bool moving = false;
     public bool activeTurn = false;
     public Animator anim;
+    private EnemyManager manager;
+    private TMP_Text tm;
 
     private void Start()
     {
+        tm = GetComponentInChildren<TMP_Text>();
+        manager = GameObject.Find("enemyManager").GetComponent<EnemyManager>();
         hp = maxHp;
+        tm.text = (hp + "/" + maxHp);
         pathFinder = new PathFinding();
         rangeFinder = new RangeFinder();
         Position();
@@ -59,6 +66,11 @@ public class Enemy : MonoBehaviour
     {
         int dmg = Mathf.RoundToInt(((patk * pmult) / def * 0.7f * mult));
         hp -= Mathf.Abs(dmg);
+        tm.text = (hp + "/" + maxHp);
+        if(hp <= 0)
+        {
+            gameObject.SetActive(false);
+        }
     }
 
     //start enemy Turn
@@ -116,6 +128,17 @@ public class Enemy : MonoBehaviour
             if (inRange.Contains(p[i]))
             {
                 path.Add(p[i]);
+            }
+        }
+        for(int i = 0; i < manager.activeEnemies.Count; i++)
+        {
+            for(int j = 0; j < path.Count; j++)
+            {
+                if (manager.activeEnemies[i].activeTile == path[j])
+                {
+                    path.RemoveAt(j);
+                }
+
             }
         }
     }

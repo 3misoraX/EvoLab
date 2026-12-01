@@ -45,6 +45,14 @@ public class EnemyManager : MonoBehaviour
             yield return null;
         }
         activeEnemyTurn = false;
+        foreach(var e in activeEnemies)
+        {
+            if (!e.gameObject.activeInHierarchy)
+            {
+                activeEnemies.Remove(e);
+                Destroy(e.gameObject);
+            }
+        }
         cursor.PlayerTurn();
     }
 }
