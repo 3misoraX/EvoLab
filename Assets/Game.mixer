@@ -46,19 +46,21 @@ AudioMixerController:
   m_PrefabAsset: {fileID: 0}
   m_Name: Game
   m_OutputGroup: {fileID: 0}
-  m_MasterGroup: {fileID: 24300002}
+  m_MasterGroup: {fileID: -6416928482003850580}
   m_Snapshots:
   - {fileID: 24500006}
   m_StartSnapshot: {fileID: 24500006}
   m_SuspendThreshold: -80
-  m_EnableSuspend: 1
+  m_EnableSuspend: 0
   m_UpdateMode: 0
-  m_ExposedParameters: []
+  m_ExposedParameters:
+  - guid: 7d63ed9de7d894e4c8ef1e143472f554
+    name: Music
+  - guid: af00c5654a8226f47812459d1361740b
+    name: MyExposedParam
   m_AudioMixerGroupViews:
   - guids:
-    - dfbe35f6b3292bd45bf7cf6ccd1ebf7d
     - c86796d9652cc704c85a1e137d0cb202
-    - d52ae897715a103479638a2eab528a53
     name: View
   m_CurrentViewIndex: 0
   m_TargetSnapshot: {fileID: 24500006}

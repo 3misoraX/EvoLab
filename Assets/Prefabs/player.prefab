@@ -305,6 +305,9 @@ MonoBehaviour:
   acted: 0
   attacked: 0
   formlist: []
+  hurt: {fileID: 8300000, guid: 2bd894dbae7288d4f801b5e89d4296ac, type: 3}
+  death: {fileID: 8300000, guid: 22541808a6aee2840baa40747face615, type: 3}
+  source: {fileID: 8698795496612704817}
 --- !u!95 &7606169939109872536
 Animator:
   serializedVersion: 7

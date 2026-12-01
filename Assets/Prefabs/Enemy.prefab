@@ -394,18 +394,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
   activeTile: {fileID: 0}
-  maxHp: 10
+  maxHp: 20
   hp: 0
-  moveRange: 3
+  moveRange: 4
   atkRange: 1
   def: 2
-  atk: 3
+  atk: 5
   mult: 1
   exp: 3
   path: []
   moving: 0
   activeTurn: 0
   anim: {fileID: 7012067335126878474}
+  hurtSound: {fileID: 8300000, guid: 2bd894dbae7288d4f801b5e89d4296ac, type: 3}
+  deathSound: {fileID: 8300000, guid: 22541808a6aee2840baa40747face615, type: 3}
+  source: {fileID: 3744494513025639037}
 --- !u!95 &7012067335126878474
 Animator:
   serializedVersion: 7

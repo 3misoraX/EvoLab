@@ -33,10 +33,15 @@ public class UnitMovement : MonoBehaviour
     private TMP_Text tmp;
     [Header("Form List")]
     public List<Unit> formlist = new List<Unit>();
+    public AudioClip hurt;
+    public AudioClip death;
+    [SerializeField]
+    private AudioSource source;
 
     void Start()
     {
         tmp = GetComponentInChildren<TMP_Text>();
+        source = GetComponentInChildren<AudioSource>();
         maxHp = form.hp;
         hp = maxHp;
         atk = form.atk;
@@ -60,7 +65,11 @@ public class UnitMovement : MonoBehaviour
         if(hp <= 0)
         {
             gameObject.SetActive(false);
+            source.clip = death;
+            source.Play();
         }
+        source.clip = hurt;
+        source.Play();
     }
 
     public void Evolve()

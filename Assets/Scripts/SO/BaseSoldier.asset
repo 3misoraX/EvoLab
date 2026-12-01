@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ee0aee8c29a31c842b73775762642f3e, type: 3}
   m_Name: BaseSoldier
   m_EditorClassIdentifier: Assembly-CSharp::Unit
-  hp: 20
-  atk: 3
-  def: 2
+  hp: 40
+  atk: 7
+  def: 3
   movementRange: 3
   actRange: 1
   lvlToEvolve: 1

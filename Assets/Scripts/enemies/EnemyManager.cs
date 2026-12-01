@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 using System.Collections;
+using UnityEngine.SceneManagement;
 
 public class EnemyManager : MonoBehaviour
 {
@@ -30,6 +31,7 @@ public class EnemyManager : MonoBehaviour
 
     IEnumerator ActivateEnemyTurn()
     {
+        GetComponent<AudioSource>().Play();
         var i = 0;
         while(i < activeEnemies.Count)
         {
@@ -52,6 +54,10 @@ public class EnemyManager : MonoBehaviour
                 activeEnemies.Remove(e);
                 Destroy(e.gameObject);
             }
+        }
+        if(activeEnemies.Count == 0)
+        {
+            SceneManager.LoadScene("Victory");
         }
         cursor.PlayerTurn();
     }

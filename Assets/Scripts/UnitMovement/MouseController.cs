@@ -1,9 +1,10 @@
+using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using System.Collections.Generic;
+using UnityEngine.SceneManagement;
 using static Arrows;
-using System.Collections;
 
 public class MouseController : MonoBehaviour
 {
@@ -68,6 +69,7 @@ public class MouseController : MonoBehaviour
 
     public void PlayerTurn()
     {
+        GetComponent<AudioSource>().Play();
         foreach(var u in activeUnits)
         {
             u.GetComponent<UnitMovement>().acted = false;
@@ -182,6 +184,11 @@ public class MouseController : MonoBehaviour
         if(path.Count > 0 && moving)
         {
             MoveUnit();
+        }
+
+        if(activeUnits.Count == 0)
+        {
+           SceneManager.LoadScene("Menu");
         }
     }
 

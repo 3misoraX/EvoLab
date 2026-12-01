@@ -26,6 +26,11 @@ public class Enemy : MonoBehaviour
     public Animator anim;
     private EnemyManager manager;
     private TMP_Text tm;
+    [Header("Audios")]
+    public AudioClip hurtSound;
+    public AudioClip deathSound;
+    [SerializeField]
+    private AudioSource source;
 
     private void Start()
     {
@@ -38,6 +43,7 @@ public class Enemy : MonoBehaviour
         Position();
         transform.position = new Vector3(transform.position.x, transform.position.y, 2);
         anim = GetComponent<Animator>();
+        source = GetComponent<AudioSource>();
     }
 
     void LateUpdate()
@@ -69,7 +75,14 @@ public class Enemy : MonoBehaviour
         tm.text = (hp + "/" + maxHp);
         if(hp <= 0)
         {
+            source.clip = deathSound;
+            source.Play();
             gameObject.SetActive(false);
+        }
+        else
+        {
+            source.clip = hurtSound;
+            source.Play();
         }
     }
 
